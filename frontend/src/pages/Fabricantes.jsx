@@ -1,141 +1,152 @@
 
 import { useEffect, useState } from "react";
-import "./Fabricantes.css";
-
-const API = "http://localhost:3000/api/fabricantes";
 
 function Fabricantes() {
-  const vacio = {
-    id: "",
-    nombre: "",
-    telefono: "",
-    correo: "",
-    direccion: ""
-  };
+  const API = "http://localhost:3001/api/fabricantes";
 
   const [fabricantes, setFabricantes] = useState([]);
-  const [formulario, setFormulario] = useState(vacio);
-  const [busqueda, setBusqueda] = useState("");
-  const [editando, setEditando] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const [idEditar, setIdEditar] = useState(null);
   const [cargando, setCargando] = useState(true);
 
-  // CONSULTAR FABRICANTES DESDE MYSQL
+  // BUSCADOR POR ID
+  const [busqueda, setBusqueda] = useState("");
+  const [idFiltrado, setIdFiltrado] = useState("");
+
+  // CARGAR MARCAS
   const cargarFabricantes = async () => {
     try {
+      setCargando(true);
+
       const respuesta = await fetch(API);
 
       if (!respuesta.ok) {
-        throw new Error("No se pudieron consultar los fabricantes");
+        throw new Error("No se pudieron cargar las marcas.");
       }
 
       const datos = await respuesta.json();
-      setFabricantes(datos);
+      setFabricantes(Array.isArray(datos) ? datos : []);
+
     } catch (error) {
-      console.error("Error:", error);
-      alert("No se pudieron cargar los fabricantes. Revisa el servidor.");
+      console.error(error);
+      alert(error.message);
     } finally {
       setCargando(false);
     }
   };
 
   useEffect(() => {
-    cargarFabricantes();
+    const temporizador = setTimeout(() => {
+      cargarFabricantes();
+    }, 0);
+
+    return () => clearTimeout(temporizador);
   }, []);
 
-  const cambiarCampo = (e) => {
-    setFormulario({
-      ...formulario,
-      [e.target.name]: e.target.value
-    });
-  };
+  // BUSCAR MARCA POR ID
+  const buscarFabricante = (e) => {
+    e.preventDefault();
 
-  // INSERTAR O MODIFICAR
-  const insertar = async () => {
-    if (
-      !formulario.nombre.trim() ||
-      !formulario.telefono.trim() ||
-      !formulario.correo.trim() ||
-      !formulario.direccion.trim()
-    ) {
-      alert("Completa todos los campos.");
+    const id = busqueda.trim();
+
+    if (!id || !/^\d+$/.test(id)) {
+      alert("Escribe un ID numérico válido. ♡");
       return;
     }
 
-    try {
-      const datos = {
-        nombre: formulario.nombre,
-        telefono: formulario.telefono,
-        correo: formulario.correo,
-        direccion: formulario.direccion
-      };
+    const encontrado = fabricantes.find(
+      (fabricante) => String(fabricante.idfabricante) === id
+    );
 
-      const url = editando
-        ? `${API}/${formulario.id}`
-        : API;
+    if (!encontrado) {
+      setIdFiltrado("");
+      alert("No se encontró ninguna marca con ese ID. ♡");
+      return;
+    }
+
+    setIdFiltrado(id);
+  };
+
+  // LIMPIAR BUSQUEDA
+  const limpiarBusqueda = () => {
+    setBusqueda("");
+    setIdFiltrado("");
+  };
+
+  // LIMPIAR FORMULARIO
+  const limpiarFormulario = () => {
+    setNombre("");
+    setIdEditar(null);
+  };
+
+  // LIMPIAR TODO
+  const limpiarTodo = () => {
+    setNombre("");
+    setIdEditar(null);
+    setBusqueda("");
+    setIdFiltrado("");
+  };
+
+  // REGISTRAR O ACTUALIZAR MARCA
+  const guardarFabricante = async (e) => {
+    e.preventDefault();
+
+    if (!nombre.trim()) {
+      alert("Escribe el nombre de la marca.");
+      return;
+    }
+
+    const fabricante = {
+      nombre: nombre.trim()
+    };
+
+    try {
+      const url = idEditar ? `${API}/${idEditar}` : API;
 
       const respuesta = await fetch(url, {
-        method: editando ? "PUT" : "POST",
+        method: idEditar ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(datos)
+        body: JSON.stringify(fabricante)
       });
 
       const resultado = await respuesta.json();
 
       if (!respuesta.ok) {
-        throw new Error(resultado.error || resultado.mensaje || "Error al guardar");
+        throw new Error(
+          resultado.mensaje || "No se pudo guardar la marca."
+        );
       }
 
-      alert(editando
-        ? "Fabricante actualizado correctamente en MySQL."
-        : "Fabricante insertado correctamente en MySQL."
+      alert(
+        idEditar
+          ? "Marca actualizada correctamente. ♡"
+          : "Marca registrada correctamente. ♡"
       );
 
+      limpiarTodo();
       await cargarFabricantes();
-      limpiar();
 
     } catch (error) {
-      console.error("Error al guardar:", error);
-      alert("No se pudo guardar: " + error.message);
+      console.error(error);
+      alert(error.message);
     }
   };
 
-  // BUSCAR
-  const buscar = () => {
-    if (!busqueda.trim()) {
-      alert("Escribe un nombre o ID para buscar.");
-      return;
-    }
+  // EDITAR MARCA
+  const editarFabricante = (fabricante) => {
+    setIdEditar(fabricante.idfabricante);
+    setNombre(fabricante.nombre);
 
-    const encontrado = fabricantes.find(f =>
-      f.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      String(f.id) === busqueda.trim()
-    );
-
-    if (!encontrado) {
-      alert("No se encontró el fabricante.");
-      return;
-    }
-
-    setFormulario({ ...encontrado });
-    setEditando(true);
+    document
+      .getElementById("formulario-fabricante")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // MODIFICAR
-  const modificar = () => {
-    if (!formulario.id) {
-      alert("Selecciona un fabricante de la tabla o búscalo primero.");
-      return;
-    }
-
-    setEditando(true);
-    alert("Modifica los datos y presiona Guardar cambios.");
-  };
-
-  // ELIMINAR DESDE MYSQL
-  const eliminar = async (id) => {
-    if (!window.confirm("¿Deseas eliminar este fabricante?")) {
+  // ELIMINAR MARCA
+  const eliminarFabricante = async (id) => {
+    if (!window.confirm("¿Deseas eliminar esta marca de maquillaje? ♡")) {
       return;
     }
 
@@ -147,170 +158,235 @@ function Fabricantes() {
       const resultado = await respuesta.json();
 
       if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo eliminar");
+        throw new Error(
+          resultado.mensaje || "No se pudo eliminar la marca."
+        );
       }
 
-      alert("Fabricante eliminado correctamente de MySQL.");
+      alert("Marca eliminada correctamente. ♡");
+
+      if (String(idFiltrado) === String(id)) {
+        limpiarBusqueda();
+      }
 
       await cargarFabricantes();
 
-      if (Number(formulario.id) === Number(id)) {
-        limpiar();
-      }
-
     } catch (error) {
-      console.error("Error al eliminar:", error);
-      alert("Error al eliminar: " + error.message);
+      console.error(error);
+      alert(error.message);
     }
   };
 
-  // LIMPIAR FORMULARIO
-  const limpiar = () => {
-    setFormulario(vacio);
-    setBusqueda("");
-    setEditando(false);
-  };
+  // MARCAS QUE SE MOSTRARÁN
+  const fabricantesFiltrados = idFiltrado
+    ? fabricantes.filter(
+        (fabricante) =>
+          String(fabricante.idfabricante) === idFiltrado
+      )
+    : fabricantes;
 
   return (
-    <section className="fabricantes-pagina">
-      <header className="fabricantes-encabezado">
-        <span>🐾 Mundo Animal</span>
-        <h1>Administración de fabricantes</h1>
-        <p>Registra y administra los proveedores de productos de la tienda.</p>
-      </header>
+    <section className="seccion" id="fabricantes">
 
+      {/* ENCABEZADO */}
+      <div className="encabezado-seccion-fabricantes">
+        <span>♡ BEAUTY STORE ♡</span>
+        <h2>Marcas de maquillaje</h2>
+        <p>
+          Registra, busca y administra las marcas de cosméticos
+          y productos de belleza disponibles en nuestra tienda.
+        </p>
+      </div>
+
+      {/* PANEL DE REGISTRO */}
       <div className="fabricantes-panel">
-        <h2>Datos del fabricante</h2>
 
-        <div className="fabricantes-formulario">
-          <label>Nombre del fabricante
-            <input
-              name="nombre"
-              value={formulario.nombre}
-              onChange={cambiarCampo}
-              placeholder="Nombre de la empresa"
-            />
-          </label>
+        <div className="fabricantes-titulo">
+          <div>
+            <span className="fabricantes-etiqueta">
+              {idEditar ? "MODIFICAR MARCA" : "NUEVA MARCA"}
+            </span>
 
-          <label>Teléfono
-            <input
-              name="telefono"
-              value={formulario.telefono}
-              onChange={cambiarCampo}
-              placeholder="Número telefónico"
-            />
-          </label>
+            <h3>
+              {idEditar ? "Editar marca" : "Registrar marca"}
+            </h3>
+          </div>
 
-          <label>Correo electrónico
-            <input
-              type="email"
-              name="correo"
-              value={formulario.correo}
-              onChange={cambiarCampo}
-              placeholder="correo@empresa.com"
-            />
-          </label>
-
-          <label>Dirección
-            <input
-              name="direccion"
-              value={formulario.direccion}
-              onChange={cambiarCampo}
-              placeholder="Dirección del fabricante"
-            />
-          </label>
+          <div className="fabricantes-icono">💄</div>
         </div>
 
-        <div className="fabricantes-busqueda">
+        <form
+          id="formulario-fabricante"
+          className="formulario-fabricante"
+          onSubmit={guardarFabricante}
+        >
+          <div className="campo-fabricante">
+            <label>Nombre de la marca</label>
+
+            <input
+              type="text"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              placeholder="Ejemplo: Maybelline"
+              required
+            />
+          </div>
+
+          <div className="acciones-fabricante">
+
+            <button
+              className="boton-principal"
+              type="submit"
+              disabled={cargando}
+            >
+              {idEditar
+                ? "♡ Actualizar marca ♡"
+                : "♡ Agregar marca ♡"}
+            </button>
+
+            <button
+              className="boton-limpiar"
+              type="button"
+              onClick={limpiarTodo}
+            >
+              ♡ Limpiar
+            </button>
+
+            {idEditar && (
+              <button
+                className="boton-cancelar-fabricante"
+                type="button"
+                onClick={limpiarFormulario}
+              >
+                ♡ Cancelar
+              </button>
+            )}
+
+          </div>
+        </form>
+      </div>
+
+      {/* BUSCADOR POR ID */}
+      <div className="buscador-fabricantes">
+        <div className="buscador-fabricantes-titulo">
+          <span>♡ ENCUENTRA TU MARCA ♡</span>
+          <h3>Buscar marca por ID</h3>
+        </div>
+
+        <form
+          className="formulario-busqueda-fabricantes"
+          onSubmit={buscarFabricante}
+        >
           <input
+            type="number"
+            min="1"
+            step="1"
+            placeholder="Escribe el ID de la marca..."
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar por nombre o ID..."
           />
 
-          <button className="fab-buscar" onClick={buscar}>
-            Buscar
-          </button>
-        </div>
-
-        <div className="fabricantes-botones">
-          <button className="fab-insertar" onClick={insertar}>
-            {editando ? "Guardar cambios" : "Insertar"}
+          <button type="submit" className="boton-buscar-fabricante">
+            ♡ Buscar
           </button>
 
-          <button className="fab-modificar" onClick={modificar}>
-            Modificar
+          <button
+            type="button"
+            className="boton-limpiar-busqueda"
+            onClick={limpiarBusqueda}
+          >
+            ♡ Mostrar todas
           </button>
-
-          <button className="fab-limpiar" onClick={limpiar}>
-            Limpiar
-          </button>
-        </div>
+        </form>
       </div>
 
-      <div className="fabricantes-tabla-panel">
-        <h2>Registro de fabricantes</h2>
+      {/* MARCAS REGISTRADAS */}
+      <div className="lista-fabricantes">
 
-        <p>Fabricantes registrados: {fabricantes.length}</p>
+        <div className="lista-fabricantes-titulo">
+          <div>
+            <span className="fabricantes-etiqueta">
+              ♡ NUESTRAS MARCAS ♡
+            </span>
 
-        <div className="fabricantes-tabla-scroll">
-          <table className="fabricantes-tabla">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Fabricante</th>
-                <th>Teléfono</th>
-                <th>Correo</th>
-                <th>Dirección</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
+            <h2>
+              {idFiltrado
+                ? `Resultado de ID #${idFiltrado}`
+                : "Marcas registradas"}
+            </h2>
+          </div>
 
-            <tbody>
-              {cargando ? (
-                <tr>
-                  <td colSpan="6">Cargando fabricantes...</td>
-                </tr>
-              ) : fabricantes.length === 0 ? (
-                <tr>
-                  <td colSpan="6">
-                    Todavía no hay fabricantes registrados.
-                  </td>
-                </tr>
-              ) : (
-                fabricantes.map(f => (
-                  <tr key={f.id}>
-                    <td>{f.id}</td>
-                    <td>{f.nombre}</td>
-                    <td>{f.telefono}</td>
-                    <td>{f.correo}</td>
-                    <td>{f.direccion}</td>
-
-                    <td>
-                      <button
-                        className="fab-editar"
-                        onClick={() => {
-                          setFormulario({ ...f });
-                          setEditando(true);
-                        }}
-                      >
-                        Editar
-                      </button>
-
-                      <button
-                        className="fab-eliminar"
-                        onClick={() => eliminar(f.id)}
-                      >
-                        Eliminar
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+          <span className="contador-fabricantes">
+            {fabricantesFiltrados.length} marcas
+          </span>
         </div>
+
+        {cargando ? (
+          <p className="mensaje-fabricantes">
+            Cargando marcas de maquillaje...
+          </p>
+
+        ) : fabricantesFiltrados.length === 0 ? (
+          <p className="mensaje-fabricantes">
+            No hay marcas para mostrar. ¡Agrega la primera! ♡
+          </p>
+
+        ) : (
+
+          <div className="tarjetas-fabricantes">
+
+            {fabricantesFiltrados.map((fabricante) => (
+              <article
+                className="tarjeta-fabricante"
+                key={fabricante.idfabricante}
+              >
+
+                <div className="fabricante-superior">
+                  <div className="fabricante-avatar">💗</div>
+
+                  <span className="fabricante-id">
+                    ID #{fabricante.idfabricante}
+                  </span>
+                </div>
+
+                <h3>{fabricante.nombre}</h3>
+
+                <div className="dato-fabricante">
+                  <span>Tipo</span>
+                  <strong>Marca de belleza</strong>
+                </div>
+
+                {/* BOTONES DE ACCIONES */}
+                <div className="botones-fabricante">
+
+                  <button
+                    className="boton-editar-fabricante"
+                    type="button"
+                    onClick={() => editarFabricante(fabricante)}
+                  >
+                    ♡ Modificar
+                  </button>
+
+                  <button
+                    className="boton-eliminar-fabricante"
+                    type="button"
+                    onClick={() =>
+                      eliminarFabricante(fabricante.idfabricante)
+                    }
+                  >
+                    ♡ Eliminar
+                  </button>
+
+                </div>
+
+              </article>
+            ))}
+
+          </div>
+        )}
+
       </div>
+
     </section>
   );
 }

@@ -1,110 +1,97 @@
 
-import React from "react";
-
-const mascotas = [
-  {
-    archivo: "40 Memes That'll Have You Laughing.jpg",
-    nombre: "Max",
-    descripcion: "El perrito más divertido"
-  },
-  {
-    archivo: "gato2.jpg",
-    nombre: "Michi",
-    descripcion: "Un gatito adorable"
-  },
-  {
-    archivo: "cats 5122.jpg",
-    nombre: "Luna",
-    descripcion: "La reina de los bigotes"
-  },
-  {
-    archivo: "descarga (1).jpg",
-    nombre: "Rocky",
-    descripcion: "Un amigo juguetón"
-  },
-  {
-    archivo: "descarga (2).jpg",
-    nombre: "Nala",
-    descripcion: "Pequeña y curiosa"
-  },
-  {
-    archivo: "descarga (3).jpg",
-    nombre: "Toby",
-    descripcion: "El compañero ideal"
-  },
-  {
-    archivo: "descarga (4).jpg",
-    nombre: "Milo",
-    descripcion: "Experto en dormir"
-  },
-  {
-    archivo: "descarga (5).jpg",
-    nombre: "Firulais",
-    descripcion: "Pura energía y alegría"
-  },
-  
-  {
-    archivo: "Para sayo teh oh.jpg",
-    nombre: "Pelusa",
-    descripcion: "La más consentida"
-  },
-  {
-    archivo: "gato12.jpg",
-    nombre: "Chispa",
-    descripcion: "El michi más travieso"
-  }
-];
-
 function Galeria() {
+  const productos = [
+    {
+      nombre: "Labiales",
+      descripcion: "Colores y tonos para resaltar tus labios.",
+      imagen: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600"
+    },
+    {
+      nombre: "Bases de maquillaje",
+      descripcion: "Encuentra el tono ideal para tu piel.",
+      imagen: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600"
+    },
+    {
+      nombre: "Paletas de sombras",
+      descripcion: "Diferentes colores para crear tu estilo.",
+      imagen: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600"
+    },
+    {
+      nombre: "Brochas",
+      descripcion: "Herramientas para lograr un maquillaje perfecto.",
+      imagen: "https://images.unsplash.com/photo-1526045478516-99145907023c?w=600"
+    },
+    {
+      nombre: "Cuidado facial",
+      descripcion: "Productos para consentir y cuidar tu piel.",
+      imagen: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600"
+    },
+    {
+      nombre: "Perfumes",
+      descripcion: "Aromas especiales para cada ocasión.",
+      imagen: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+    }
+  ];
+
   return (
-    <section className="galeria-pagina">
+    <section className="seccion galeria">
+      <span>♡ CONOCE BEAUTY STORE ♡</span>
 
-      <div className="galeria-encabezado">
-        <span>MUNDO ANIMAL</span>
-        <h2>Nuestra galería</h2>
-        <p>Perros y gatos que llenan nuestros días de alegría.</p>
-      </div>
+      <h2>Galería de Maquillaje</h2>
 
-      <div className="galeria-tablas">
-        {mascotas.map((mascota, index) => (
-          <article className="mascota-card" key={mascota.archivo}>
+      <p>
+        Descubre nuestra colección de maquillaje, belleza y cuidado personal.
+        En BEAUTY STORE tenemos productos para expresar tu estilo y resaltar
+        tu belleza.
+      </p>
 
-            <table className="tabla-foto">
-              <tbody>
-                <tr>
-                  <td className="mascota-numero">
-                    MASCOTA {String(index + 1).padStart(2, "0")}
-                  </td>
-                </tr>
+      <div className="tarjetas-articulos">
+        {productos.map((producto, index) => (
+          <article className="tarjeta-articulo" key={index}>
+            <img
+              src={producto.imagen}
+              alt={producto.nombre}
+              style={{
+                width: "100%",
+                height: "220px",
+                objectFit: "cover",
+                borderRadius: "12px"
+              }}
+            />
 
-                <tr>
-                  <td className="mascota-imagen">
-                    <img
-                      src={`/imagenes/${encodeURIComponent(mascota.archivo)}`}
-                      alt={mascota.nombre}
-                      loading="lazy"
-                    />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td className="nombre-foto">
-                    {mascota.nombre}
-                  </td>
-                </tr>
-
-                <tr>
-                  <td className="descripcion-foto">
-                    {mascota.descripcion}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
+            <h3>{producto.nombre}</h3>
+            <p>{producto.descripcion}</p>
           </article>
         ))}
       </div>
 
+      <div style={{ marginTop: "50px", textAlign: "center" }}>
+        <h2>♡ Descubre el mundo del maquillaje ♡</h2>
+
+        <p>
+          Aprende nuevas ideas, conoce estilos y descubre cómo crear
+          diferentes looks de maquillaje.
+        </p>
+
+        <div
+          style={{
+            maxWidth: "850px",
+            margin: "25px auto",
+            overflow: "hidden",
+            borderRadius: "15px"
+          }}
+        >
+          <iframe
+            width="100%"
+            height="450"
+            src="https://www.youtube.com/embed/HLznA0pbwBc"
+            title="Video de maquillaje y belleza"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            style={{ border: "none" }}
+          />
+        </div>
+      </div>
     </section>
   );
 }

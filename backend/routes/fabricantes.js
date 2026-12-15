@@ -1,91 +1,115 @@
 
 const express = require("express");
 const router = express.Router();
-const conexion = require("../db");
+const conexion = require("../config/db");
 
-// MOSTRAR FABRICANTES
-router.get("/", async (req, res) => {
-    try {
-        const [datos] = await conexion.query(
-            "SELECT * FROM fabricantes ORDER BY id DESC"
-        );
+// CONSULTAR TODOS LOS FABRICANTES
+router.get("/", (req, res) => {
+    conexion.query(
+        "SELECT * FROM fabricantes ORDER BY idfabricante DESC",
+        (error, resultados) => {
+            if (error) {
+                return res.status(500).json({
+                    mensaje: "Error al consultar fabricantes",
+                    error: error.message
+                });
+            }
 
-        res.json(datos);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+            res.json(resultados);
+        }
+    );
 });
 
-// GUARDAR FABRICANTE
-router.post("/", async (req, res) => {
-    try {
-        const { nombre, telefono, correo, direccion } = req.body;
+// REGISTRAR UN FABRICANTE
+router.post("/", (req, res) => {
+    const { nombre } = req.body;
 
-        if (!nombre || !telefono || !correo || !direccion) {
-            return res.status(400).json({
-                success: false,
-                mensaje: "Todos los campos son obligatorios"
+    if (!nombre || !nombre.trim()) {
+        return res.status(400).json({
+            mensaje: "El nombre del fabricante es obligatorio"
+        });
+    }
+
+    const sql = "INSERT INTO fabricantes (nombre) VALUES (?)";
+
+    conexion.query(sql, [nombre.trim()], (error, resultado) => {
+        if (error) {
+            return res.status(500).json({
+                mensaje: "Error al registrar fabricante",
+                error: error.message
             });
         }
 
-        const [resultado] = await conexion.query(
-            `INSERT INTO fabricantes
-            (nombre, telefono, correo, direccion)
-            VALUES (?, ?, ?, ?)`,
-            [nombre, telefono, correo, direccion]
-        );
-
         res.status(201).json({
-            success: true,
-            mensaje: "Fabricante guardado correctamente",
+            mensaje: "Fabricante de maquillaje registrado correctamente",
             id: resultado.insertId
         });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
+    });
 });
 
-// ACTUALIZAR FABRICANTE
-router.put("/:id", async (req, res) => {
-    try {
-        const { nombre, telefono, correo, direccion } = req.body;
+// ACTUALIZAR UN FABRICANTE
+router.put("/:id", (req, res) => {
+    const { nombre } = req.body;
+    const { id } = req.params;
 
-        const [resultado] = await conexion.query(
-            `UPDATE fabricantes
-            SET nombre=?, telefono=?, correo=?, direccion=?
-            WHERE id=?`,
-            [nombre, telefono, correo, direccion, req.params.id]
-        );
+    if (!nombre || !nombre.trim()) {
+        return res.status(400).json({
+            mensaje: "El nombre del fabricante es obligatorio"
+        });
+    }
+
+    const sql = `
+        UPDATE fabricantes
+        SET nombre = ?
+        WHERE idfabricante = ?
+    `;
+
+    conexion.query(sql, [nombre.trim(), id], (error, resultado) => {
+        if (error) {
+            return res.status(500).json({
+                mensaje: "Error al actualizar fabricante",
+                error: error.message
+            });
+        }
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                mensaje: "Fabricante no encontrado"
+            });
+        }
 
         res.json({
-            success: true,
-            mensaje: "Fabricante actualizado",
-            affectedRows: resultado.affectedRows
+            mensaje: "Fabricante actualizado correctamente"
         });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    });
 });
 
-// ELIMINAR FABRICANTE
-router.delete("/:id", async (req, res) => {
-    try {
-        const [resultado] = await conexion.query(
-            "DELETE FROM fabricantes WHERE id=?",
-            [req.params.id]
-        );
+// ELIMINAR UN FABRICANTE
+router.delete("/:id", (req, res) => {
+    const { id } = req.params;
 
-        res.json({
-            success: true,
-            mensaje: "Fabricante eliminado",
-            affectedRows: resultado.affectedRows
-        });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    conexion.query(
+        "DELETE FROM fabricantes WHERE idfabricante = ?",
+        [id],
+        (error, resultado) => {
+            if (error) {
+                return res.status(500).json({
+                    mensaje: "Error al eliminar fabricante",
+                    error: error.message
+                });
+            }
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    mensaje: "Fabricante no encontrado"
+                });
+            }
+
+            res.json({
+                mensaje: "Fabricante eliminado correctamente"
+            });
+        }
+    );
 });
 
 module.exports = router;

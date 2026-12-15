@@ -1,91 +1,62 @@
 
 function ClientesAliados() {
-  const clientes = [
-    {
-      icono: "🐶",
-      titulo: "Familias",
-      texto: "Personas que buscan productos y servicios para brindar una mejor calidad de vida a sus mascotas."
-    },
-    {
-      icono: "🐱",
-      titulo: "Dueños de mascotas",
-      texto: "Personas comprometidas con la alimentación, higiene, salud y bienestar de sus animales."
-    },
-    {
-      icono: "💚",
-      titulo: "Amantes de los animales",
-      texto: "Personas que comparten nuestro interés por el respeto y la protección animal."
-    }
-  ];
-
-  const aliados = [
-    {
-      icono: "🏪",
-      titulo: "Fabricantes",
-      texto: "Proveedores que ofrecen productos útiles y de calidad para las mascotas."
-    },
-    {
-      icono: "🤝",
-      titulo: "Organizaciones",
-      texto: "Grupos que promueven el cuidado y la protección de los animales."
-    },
-    {
-      icono: "🏡",
-      titulo: "Colaboradores",
-      texto: "Personas que apoyan las iniciativas de adopción y cuidado responsable."
-    }
-  ];
-
   return (
-    <section className="ca-seccion">
-      <header className="ca-hero">
-        <span>COMUNIDAD MUNDO ANIMAL</span>
-        <h2>Clientes y aliados</h2>
+    <section className="seccion">
+
+      <span>♡ CRECEMOS CONTIGO ♡</span>
+
+      <h2>Clientes y aliados</h2>
+
+      <p>
+        En BEAUTY STORE nos apasiona ofrecer productos
+        de maquillaje y belleza de calidad. Nuestros
+        clientes y aliados son fundamentales para crecer
+        y compartir nuestra pasión por el mundo de la belleza.
+      </p>
+
+      <div className="tarjetas">
+
+        <article className="tarjeta">
+          <h3>♡ Nuestras clientas y clientes</h3>
+
+          <p>
+            Personas que disfrutan del maquillaje,
+            buscan nuevos estilos y desean expresar
+            su personalidad a través de los colores,
+            productos y tendencias de belleza.
+          </p>
+        </article>
+
+        <article className="tarjeta">
+          <h3>♡ Nuestros aliados</h3>
+
+          <p>
+            Marcas de maquillaje, fabricantes de
+            cosméticos, distribuidores y proveedores
+            que nos ayudan a ofrecer productos de
+            calidad y una gran variedad de opciones.
+          </p>
+        </article>
+
+      </div>
+
+      <div style={{
+        background: "#ffe0eb",
+        border: "1px solid #f3a6c4",
+        borderRadius: "18px",
+        padding: "25px",
+        marginTop: "35px",
+        textAlign: "center"
+      }}>
+        <h2>¡Gracias por ser parte de BEAUTY STORE! ♡</h2>
+
         <p>
-          Crecemos gracias a las personas que comparten
-          nuestro compromiso con el bienestar animal.
-        </p>
-      </header>
-
-      <div className="ca-intro">
-        <h3>Nuestra comunidad</h3>
-        <p>
-          En Mundo Animal valoramos a cada cliente y aliado.
-          Juntos podemos construir un entorno donde las mascotas
-          reciban atención, respeto y cariño.
+          Cada cliente forma parte de nuestra historia.
+          Queremos acompañarte a descubrir, disfrutar
+          y expresar tu belleza.
         </p>
       </div>
 
-      <div className="ca-bloque">
-        <h3>🐾 Nuestros clientes</h3>
-        <div className="ca-grid">
-          {clientes.map((item) => (
-            <article className="ca-card" key={item.titulo}>
-              <div className="ca-icono">{item.icono}</div>
-              <h4>{item.titulo}</h4>
-              <p>{item.texto}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-
-      <div className="ca-bloque">
-        <h3>🌿 Nuestros aliados</h3>
-        <div className="ca-grid">
-          {aliados.map((item) => (
-            <article className="ca-card" key={item.titulo}>
-              <div className="ca-icono">{item.icono}</div>
-              <h4>{item.titulo}</h4>
-              <p>{item.texto}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-
-      <div className="ca-final">
-        <h3>¡Construyamos juntos una comunidad responsable!</h3>
-        <p>El respeto y el amor por los animales nos unen.</p>
-      </div>
     </section>
   );
 }

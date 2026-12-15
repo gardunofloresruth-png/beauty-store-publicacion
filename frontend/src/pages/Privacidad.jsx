@@ -4,74 +4,122 @@ function Privacidad() {
     {
       numero: "01",
       titulo: "Información que recopilamos",
-      texto: "Podemos solicitar datos como nombre, correo electrónico y teléfono cuando una persona utiliza nuestros formularios de contacto."
+      texto:
+        "Podemos recopilar datos personales como nombre, teléfono, correo electrónico, dirección y cualquier información que nos proporciones mediante nuestros formularios de contacto o pedidos de maquillaje."
     },
     {
       numero: "02",
       titulo: "Uso de la información",
-      texto: "Los datos proporcionados se utilizan para atender consultas, responder mensajes y mantener comunicación relacionada con nuestros servicios."
+      texto:
+        "Utilizamos tus datos para atender consultas, gestionar pedidos, ofrecer nuestros productos de maquillaje, compartir promociones y brindarte una mejor experiencia de atención al cliente."
     },
     {
       numero: "03",
       titulo: "Protección de datos",
-      texto: "Buscamos mantener la información personal protegida y evitar su uso o divulgación no autorizada."
+      texto:
+        "En BEAUTY STORE nos comprometemos a cuidar tu información personal y aplicar medidas para evitar su pérdida, alteración o uso no autorizado."
     },
     {
       numero: "04",
-      titulo: "Compartición de información",
-      texto: "No ofrecemos los datos personales para fines comerciales. Cuando se utilizan servicios externos para recibir formularios, el tratamiento también puede depender de las políticas de dichos proveedores."
+      titulo: "Compartir información",
+      texto:
+        "No compartimos tus datos personales con terceros sin tu autorización, excepto cuando exista una obligación legal que así lo requiera."
     },
     {
       numero: "05",
-      titulo: "Derechos de los usuarios",
-      texto: "Los titulares pueden solicitar información sobre sus datos y ejercer los derechos de acceso, rectificación, cancelación y oposición conforme a la legislación aplicable."
+      titulo: "Derechos del usuario",
+      texto:
+        "Puedes solicitar información sobre tus datos personales, así como pedir su corrección o eliminación de acuerdo con las disposiciones legales aplicables."
     },
     {
       numero: "06",
-      titulo: "Actualizaciones",
-      texto: "Este aviso puede modificarse cuando sea necesario. Las actualizaciones deberán publicarse en esta misma sección."
+      titulo: "Contacto",
+      texto:
+        "Si tienes alguna pregunta o deseas ejercer tus derechos relacionados con tus datos personales, puedes comunicarte con nosotros mediante nuestra sección de contacto."
     }
   ];
 
   return (
-    <section className="priv-seccion">
-      <header className="priv-hero">
-        <span>TRANSPARENCIA Y CONFIANZA</span>
-        <h2>Aviso de privacidad</h2>
-        <p>
-          En Mundo Animal respetamos la privacidad
-          y procuramos proteger tus datos personales.
-        </p>
-      </header>
+    <section className="seccion privacidad-beauty">
+      <div className="privacidad-portada">
+        <span className="privacidad-etiqueta">
+          ♡ BEAUTY STORE ♡
+        </span>
 
-      <div className="priv-intro">
-        <span>🔒</span>
-        <div>
-          <h3>Tu información es importante</h3>
-          <p>
-            Este aviso explica de manera general cómo se
-            recopilan y utilizan los datos personales
-            proporcionados mediante nuestro sitio web.
-          </p>
-        </div>
+        <h1>Aviso de privacidad</h1>
+
+        <div className="privacidad-linea"></div>
+
+        <p>
+          Tu confianza es nuestra belleza más importante.
+          <br />
+          Conoce cómo protegemos tu información personal.
+        </p>
       </div>
 
-      <div className="priv-lista">
-        {apartados.map((item) => (
-          <article className="priv-item" key={item.numero}>
-            <span className="priv-numero">{item.numero}</span>
+      <div className="privacidad-introduccion">
+        <span className="privacidad-icono">♡</span>
+        <p>
+          En <strong>BEAUTY STORE</strong> respetamos y protegemos
+          la información personal de nuestros clientes y visitantes.
+          Nuestro compromiso es cuidar tus datos y utilizarlos
+          únicamente para brindarte una atención de calidad.
+        </p>
+      </div>
+
+      <div className="privacidad-contenido">
+        {apartados.map((apartado) => (
+          <article className="privacidad-tarjeta" key={apartado.numero}>
+            <span className="privacidad-numero">
+              {apartado.numero}
+            </span>
+
             <div>
-              <h3>{item.titulo}</h3>
-              <p>{item.texto}</p>
+              <h2>{apartado.titulo}</h2>
+              <p>{apartado.texto}</p>
             </div>
           </article>
         ))}
       </div>
 
-      <div className="priv-final">
-        <h3>Mundo Animal</h3>
-        <p>Gracias por confiar en nosotros.</p>
-      </div>
+
+
+<div className="privacidad-musica">
+  <span className="privacidad-nota">♫</span>
+
+  <h2>Un momento para ti</h2>
+
+  <p>
+    Disfruta de tu canción favorita mientras descubres
+    BEAUTY STORE.
+  </p>
+
+  <div className="reproductor-beauty">
+    <iframe
+      src="https://open.spotify.com/embed/track/60nZcImufyMA1MKQY3dcCH"
+      width="100%"
+      height="152"
+      title="Happy - Pharrell Williams"
+      allow="encrypted-media"
+      loading="lazy"
+      style={{
+        border: "none",
+        borderRadius: "15px"
+      }}
+    ></iframe>
+  </div>
+
+  <p className="texto-musica">
+    ♡ Happy - Pharrell Williams ♡
+  </p>
+</div>
+
+
+      <footer className="privacidad-pie">
+        <h2>BEAUTY STORE</h2>
+        <p>Tu belleza, tu estilo y tu esencia.</p>
+        
+      </footer>
     </section>
   );
 }

@@ -1,61 +1,85 @@
 
-
 import { useState } from "react";
 
-import Header from "./components/Header";
-import Footer from "./components/Footer";
+// COMPONENTES
+import Header from "./components/Header.jsx";
+import Footer from "./components/Footer.jsx";
 
-import Inicio from "./pages/Inicio";
-import Nosotros from "./pages/Nosotros";
-import MisionVision from "./pages/MisionVision";
-import ServiciosProductos from "./pages/ServiciosProductos";
-import ClientesAliados from "./pages/ClientesAliados";
-import Galeria from "./pages/Galeria";
-import Testimonios from "./pages/Testimonios";
-import Contacto from "./pages/Contacto";
-import RedesSociales from "./pages/RedesSociales";
-import Privacidad from "./pages/Privacidad";
-import Productos from "./pages/Productos";
-import Adopciones from "./pages/Adopciones";
-import Fabricantes from "./pages/Fabricantes";
-import Articulos from "./pages/Articulos";
+// PÁGINAS
+import Inicio from "./pages/Inicio.jsx";
+import Nosotros from "./pages/Nosotros.jsx";
+import MisionVision from "./pages/MisionVision.jsx";
+import ServiciosProductos from "./pages/ServiciosProductos.jsx";
+import ClientesAliados from "./pages/ClientesAliados.jsx";
+import Galeria from "./pages/Galeria.jsx";
+import Testimonios from "./pages/Testimonios.jsx";
+import Contacto from "./pages/Contacto.jsx";
+import RedesSociales from "./pages/RedesSociales.jsx";
+import AvisoPrivacidad from "./pages/Privacidad.jsx";
 
-import "./App.css";
+// ADMINISTRACIÓN
+import Fabricantes from "./pages/Fabricantes.jsx";
+import Articulos from "./pages/Articulos.jsx";
 
 function App() {
-  const [paginaActual, setPaginaActual] = useState("inicio");
+  const [seccionActiva, setSeccionActiva] = useState("inicio");
 
-  const paginas = {
-    inicio: <Inicio />,
-    nosotros: <Nosotros />,
-    mision: <MisionVision />,
-    servicios: <ServiciosProductos />,
-    aliados: <ClientesAliados />,
-    galeria: <Galeria />,
-    testimonios: <Testimonios />,
-    contacto: <Contacto />,
-    redes: <RedesSociales />,
-    privacidad: <Privacidad />,
-    productos: <Productos />,
-    adopcion: <Adopciones />,
-    fabricantes: <Fabricantes />,
-    articulos: <Articulos />
+  // CAMBIAR DE SECCIÓN
+  const cambiarSeccion = (seccion) => {
+    setSeccionActiva(seccion);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   };
 
   return (
-    <div className="app-animal">
+    <div className="app">
+
+      {/* ENCABEZADO */}
       <Header
-        paginaActual={paginaActual}
-        onNavigate={setPaginaActual}
+        cambiarSeccion={cambiarSeccion}
+        seccionActiva={seccionActiva}
       />
 
-      <main className="contenido-principal">
-        <div key={paginaActual} className="pagina-animada">
-          {paginas[paginaActual]}
-        </div>
+      {/* CONTENIDO PRINCIPAL */}
+      <main>
+
+        {seccionActiva === "inicio" && (
+          <Inicio cambiarSeccion={cambiarSeccion} />
+        )}
+
+        {seccionActiva === "nosotros" && <Nosotros />}
+
+        {seccionActiva === "mision-vision" && <MisionVision />}
+
+        {seccionActiva === "servicios-productos" && (
+          <ServiciosProductos />
+        )}
+
+        {seccionActiva === "clientes-aliados" && <ClientesAliados />}
+
+        {seccionActiva === "galeria" && <Galeria />}
+
+        {seccionActiva === "testimonios" && <Testimonios />}
+
+        {seccionActiva === "contacto" && <Contacto />}
+
+        {seccionActiva === "redes-sociales" && <RedesSociales />}
+
+        {seccionActiva === "privacidad" && <AvisoPrivacidad />}
+
+        {/* ADMINISTRACIÓN */}
+        {seccionActiva === "fabricantes" && <Fabricantes />}
+
+        {seccionActiva === "articulos" && <Articulos />}
+
       </main>
 
+      {/* PIE DE PÁGINA */}
       <Footer />
+
     </div>
   );
 }

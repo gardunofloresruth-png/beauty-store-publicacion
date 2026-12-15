@@ -1,103 +1,177 @@
 
 const express = require("express");
 const router = express.Router();
-const conexion = require("../db");
+const conexion = require("../config/db");
 
-// MOSTRAR ARTICULOS
-router.get("/", async (req, res) => {
-    try {
-        const [datos] = await conexion.query(`
-            SELECT a.*, f.nombre AS fabricante
-            FROM articulos a
-            INNER JOIN fabricantes f ON a.fabricante_id = f.id
-            ORDER BY a.id DESC
-        `);
+// CONSULTAR TODOS LOS PRODUCTOS
+router.get("/", (req, res) => {
+    const sql = `
+        SELECT
+            articulos.idarticulo,
+            articulos.nombre,
+            articulos.precio,
+            articulos.idfabricante,
+            fabricantes.nombre AS fabricante,
+            articulos.imagen_base64,
+            articulos.tipo_imagen
+        FROM articulos
+        LEFT JOIN fabricantes
+        ON articulos.idfabricante = fabricantes.idfabricante
+        ORDER BY articulos.idarticulo DESC
+    `;
 
-        res.json(datos);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    conexion.query(sql, (error, resultados) => {
+        if (error) {
+            return res.status(500).json({
+                mensaje: "Error al consultar los productos de BEAUTY STORE",
+                error: error.message
+            });
+        }
+
+        res.json(resultados);
+    });
 });
 
-// GUARDAR ARTICULO
-router.post("/", async (req, res) => {
-    try {
-        const {
+// CONVERTIR IMAGEN BASE64
+function convertirImagen(imagen) {
+    if (!imagen || typeof imagen !== "string") {
+        return null;
+    }
+
+    const base64 = imagen.includes(",")
+        ? imagen.split(",")[1]
+        : imagen;
+
+    return Buffer.from(base64, "base64");
+}
+
+// REGISTRAR UN PRODUCTO
+router.post("/", (req, res) => {
+    const {
+        nombre,
+        precio,
+        idfabricante,
+        imagen_base64,
+        tipo_imagen
+    } = req.body;
+
+    if (!nombre || precio === undefined || precio === "" || !idfabricante) {
+        return res.status(400).json({
+            mensaje: "Completa el nombre, precio y fabricante del producto"
+        });
+    }
+
+    const sql = `
+        INSERT INTO articulos
+        (nombre, precio, idfabricante, imagen_base64, tipo_imagen)
+        VALUES (?, ?, ?, ?, ?)
+    `;
+
+    conexion.query(
+        sql,
+        [
             nombre,
-            descripcion,
             precio,
-            existencia,
-            fabricante_id
-        } = req.body;
+            idfabricante,
+            imagen_base64 || null,
+            imagen_base64 ? tipo_imagen : null
+        ],
+        (error, resultado) => {
+            if (error) {
+                return res.status(500).json({
+                    mensaje: "Error al registrar el producto",
+                    error: error.message
+                });
+            }
 
-        const [resultado] = await conexion.query(
-            `INSERT INTO articulos
-            (nombre, descripcion, precio, existencia, fabricante_id)
-            VALUES (?, ?, ?, ?, ?)`,
-            [nombre, descripcion, precio, existencia, fabricante_id]
-        );
-
-        res.status(201).json({
-            success: true,
-            mensaje: "Artículo guardado correctamente",
-            id: resultado.insertId
-        });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+            res.status(201).json({
+                mensaje: "Producto de BEAUTY STORE registrado correctamente",
+                id: resultado.insertId
+            });
+        }
+    );
 });
 
-// ACTUALIZAR ARTICULO
-router.put("/:id", async (req, res) => {
-    try {
-        const {
+// ACTUALIZAR UN PRODUCTO
+router.put("/:id", (req, res) => {
+    const {
+        nombre,
+        precio,
+        idfabricante,
+        imagen_base64,
+        tipo_imagen
+    } = req.body;
+
+    const { id } = req.params;
+
+    const sql = `
+        UPDATE articulos
+        SET
+            nombre = ?,
+            precio = ?,
+            idfabricante = ?,
+            imagen_base64 = COALESCE(?, imagen_base64),
+            tipo_imagen = COALESCE(?, tipo_imagen)
+        WHERE idarticulo = ?
+    `;
+
+    conexion.query(
+        sql,
+        [
             nombre,
-            descripcion,
             precio,
-            existencia,
-            fabricante_id
-        } = req.body;
+            idfabricante,
+            imagen_base64 || null,
+            imagen_base64 ? tipo_imagen : null,
+            id
+        ],
+        (error, resultado) => {
+            if (error) {
+                return res.status(500).json({
+                    mensaje: "Error al actualizar el producto",
+                    error: error.message
+                });
+            }
 
-        const [resultado] = await conexion.query(
-            `UPDATE articulos
-            SET nombre=?, descripcion=?, precio=?, existencia=?, fabricante_id=?
-            WHERE id=?`,
-            [
-                nombre,
-                descripcion,
-                precio,
-                existencia,
-                fabricante_id,
-                req.params.id
-            ]
-        );
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    mensaje: "Producto no encontrado"
+                });
+            }
 
-        res.json({
-            success: true,
-            mensaje: "Artículo actualizado",
-            affectedRows: resultado.affectedRows
-        });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+            res.json({
+                mensaje: "Producto actualizado correctamente"
+            });
+        }
+    );
 });
 
-// ELIMINAR ARTICULO
-router.delete("/:id", async (req, res) => {
-    try {
-        const [resultado] = await conexion.query(
-            "DELETE FROM articulos WHERE id=?",
-            [req.params.id]
-        );
+// ELIMINAR UN PRODUCTO
+router.delete("/:id", (req, res) => {
+    const { id } = req.params;
 
-        res.json({
-            success: true,
-            mensaje: "Artículo eliminado",
-            affectedRows: resultado.affectedRows
-        });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    conexion.query(
+        "DELETE FROM articulos WHERE idarticulo = ?",
+        [id],
+        (error, resultado) => {
+            if (error) {
+                return res.status(500).json({
+                    mensaje: "Error al eliminar el producto",
+                    error: error.message
+                });
+            }
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    mensaje: "Producto no encontrado"
+                });
+            }
+
+            res.json({
+                mensaje: "Producto eliminado correctamente"
+            });
+        }
+    );
 });
 
 module.exports = router;

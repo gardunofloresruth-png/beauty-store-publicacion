@@ -1,5 +1,11 @@
-node_modules/
-.env
-backend/.env
-frontend/.env
-dist/
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+**/dist/
+**/build/
+# Seguridad de Aiven
+respaldo_beauty_store.sql
+*.pem
+*.sql
+backend/config/ca.pem

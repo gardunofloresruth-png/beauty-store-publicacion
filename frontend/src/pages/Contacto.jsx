@@ -2,195 +2,173 @@
 import { useState } from "react";
 
 function Contacto() {
-  const datosIniciales = {
-    nombre: "",
-    correo: "",
-    telefono: "",
-    asunto: "",
-    mensaje: ""
-  };
-
-  const [datos, setDatos] = useState(datosIniciales);
   const [enviando, setEnviando] = useState(false);
-  const [estado, setEstado] = useState("");
+  const [mensajeEstado, setMensajeEstado] = useState("");
+  const [tipoMensaje, setTipoMensaje] = useState("");
 
-  const manejarCambio = (e) => {
-    const { name, value } = e.target;
-
-    setDatos({
-      ...datos,
-      [name]: value
-    });
-  };
-
-  const manejarEnvio = async (e) => {
+  const enviarFormulario = async (e) => {
     e.preventDefault();
 
+    const formulario = e.currentTarget;
+    const datos = new FormData(formulario);
+
     setEnviando(true);
-    setEstado("");
+    setMensajeEstado("");
+    setTipoMensaje("");
 
     try {
       const respuesta = await fetch(
-        "https://formspree.io/f/mzegzokk",
+        "https://formspree.io/f/xqpalqwv",
         {
           method: "POST",
+          body: datos,
           headers: {
-            "Content-Type": "application/json",
             Accept: "application/json"
-          },
-          body: JSON.stringify(datos)
+          }
         }
       );
 
-      const resultado = await respuesta.json();
-
       if (respuesta.ok) {
-        setDatos(datosIniciales);
-        e.target.reset();
-        setEstado("¡Tu mensaje se envió correctamente! Gracias por contactar a Mundo Animal.");
+        setTipoMensaje("exito");
+        setMensajeEstado(
+          "¡Tu mensaje se envió correctamente! Gracias por contactar a BEAUTY STORE. ♡"
+        );
+        formulario.reset();
       } else {
-        setEstado(
-          resultado.errors
-            ? resultado.errors.map(error => error.message).join(", ")
-            : "No se pudo enviar el mensaje. Intenta nuevamente."
+        setTipoMensaje("error");
+        setMensajeEstado(
+          "No se pudo enviar el mensaje. Verifica tu formulario e inténtalo nuevamente."
         );
       }
 
-    } catch (error) {
-      setEstado("Error de conexión. Verifica tu internet e intenta nuevamente.");
+    } catch {
+      setTipoMensaje("error");
+      setMensajeEstado(
+        "Ocurrió un problema de conexión. Inténtalo nuevamente."
+      );
+
     } finally {
       setEnviando(false);
     }
   };
 
   return (
-    <section className="contacto-seccion">
+    <section className="seccion contacto">
 
-      <div className="contacto-encabezado">
-        <span>ESTAMOS PARA AYUDARTE</span>
-        <h2>Contáctanos</h2>
-        <p>
-          En Mundo Animal nos interesa conocer tus dudas,
-          comentarios y sugerencias.
-        </p>
+      <span>♡ ESTAMOS PARA AYUDARTE ♡</span>
+
+      <h2>Contáctanos</h2>
+
+      <p className="contacto-descripcion">
+        ¿Tienes dudas sobre nuestros productos de maquillaje?
+        ¿Buscas algún labial, base, sombras o accesorios de belleza?
+        Escríbenos. ¡Será un placer atenderte!
+      </p>
+
+      <div className="contacto-tarjetas">
+
+        <article className="contacto-tarjeta">
+          <h3>♡ Atención al cliente</h3>
+          <p>
+            Te ayudamos a conocer nuestros productos,
+            precios, tonos y disponibilidad.
+          </p>
+        </article>
+
+        <article className="contacto-tarjeta">
+          <h3>♡ Pedidos y consultas</h3>
+          <p>
+            Comunícate con nosotros para consultar
+            sobre maquillaje y novedades de nuestra tienda.
+          </p>
+        </article>
+
       </div>
 
-      <div className="contacto-contenedor">
+      <div className="formulario-contenedor">
 
-        <div className="contacto-informacion">
-          <h3>¡Hablemos!</h3>
+        <h2>Envíanos un mensaje ♡</h2>
 
-          <p>
-            Si necesitas información sobre nuestros productos,
-            servicios o adopciones, escríbenos.
-          </p>
+        <p>
+          Completa el formulario y nos pondremos
+          en contacto contigo.
+        </p>
 
-          <div className="contacto-dato">
-            <span>🐾</span>
-            <div>
-              <strong>Mundo Animal</strong>
-              <p>Cuidado y bienestar para tus mascotas.</p>
-            </div>
-          </div>
+        <form onSubmit={enviarFormulario}>
 
-          <div className="contacto-dato">
-            <span>💚</span>
-            <div>
-              <strong>Atención</strong>
-              <p>Estamos para atender tus consultas.</p>
-            </div>
-          </div>
-        </div>
+          <label htmlFor="nombre">
+            Nombre completo
+          </label>
 
-        <form className="contacto-formulario" onSubmit={manejarEnvio}>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            placeholder="Escribe tu nombre"
+            autoComplete="name"
+            required
+          />
 
-          <h3>Envíanos un mensaje</h3>
+          <label htmlFor="email">
+            Correo electrónico
+          </label>
 
-          <div className="contacto-campos">
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="ejemplo@correo.com"
+            autoComplete="email"
+            required
+          />
 
-            <div className="campo-contacto">
-              <label>Nombre completo</label>
-              <input
-                type="text"
-                name="nombre"
-                placeholder="Escribe tu nombre"
-                value={datos.nombre}
-                onChange={manejarCambio}
-                required
-              />
-            </div>
+          <label htmlFor="asunto">
+            Asunto
+          </label>
 
-            <div className="campo-contacto">
-              <label>Correo electrónico</label>
-              <input
-                type="email"
-                name="correo"
-                placeholder="ejemplo@gmail.com"
-                value={datos.correo}
-                onChange={manejarCambio}
-                required
-              />
-            </div>
+          <input
+            type="text"
+            id="asunto"
+            name="asunto"
+            placeholder="¿Sobre qué deseas consultar?"
+            required
+          />
 
-            <div className="campo-contacto">
-              <label>Teléfono</label>
-              <input
-                type="tel"
-                name="telefono"
-                placeholder="Tu número de teléfono"
-                value={datos.telefono}
-                onChange={manejarCambio}
-                required
-              />
-            </div>
+          <label htmlFor="mensaje">
+            Tu mensaje
+          </label>
 
-            <div className="campo-contacto">
-              <label>Asunto</label>
-              <input
-                type="text"
-                name="asunto"
-                placeholder="Motivo de tu mensaje"
-                value={datos.asunto}
-                onChange={manejarCambio}
-                required
-              />
-            </div>
-
-          </div>
-
-          <div className="campo-contacto">
-            <label>Mensaje</label>
-            <textarea
-              name="mensaje"
-              placeholder="Escribe tu mensaje aquí..."
-              rows="5"
-              value={datos.mensaje}
-              onChange={manejarCambio}
-              required
-            />
-          </div>
+          <textarea
+            id="mensaje"
+            name="mensaje"
+            rows="5"
+            placeholder="Escribe tu mensaje aquí..."
+            required
+          />
 
           <button
             type="submit"
-            className="boton-contacto"
             disabled={enviando}
           >
-            {enviando ? "Enviando..." : "Enviar mensaje"}
+            {enviando
+              ? "ENVIANDO..."
+              : "ENVIAR MENSAJE ♡"}
           </button>
 
-          {estado && (
-            <p
-              className="contacto-estado"
+          {mensajeEstado && (
+            <div
+              className={`mensaje-formulario ${tipoMensaje}`}
               role="status"
               aria-live="polite"
             >
-              {estado}
-            </p>
+              {mensajeEstado}
+            </div>
           )}
 
         </form>
 
       </div>
+
     </section>
   );
 }

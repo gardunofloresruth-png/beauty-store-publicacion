@@ -1,101 +1,179 @@
 
-
-
 import { useEffect, useState } from "react";
-import "./Articulos.css";
-
-const API_ARTICULOS = "http://localhost:3000/api/articulos";
-const API_FABRICANTES = "http://localhost:3000/api/fabricantes";
 
 function Articulos() {
-  const formularioVacio = {
-    id: "",
-    nombre: "",
-    descripcion: "",
-    precio: "",
-    existencia: "",
-    fabricante_id: ""
-  };
+  const API = "http://localhost:3001/api";
 
   const [articulos, setArticulos] = useState([]);
   const [fabricantes, setFabricantes] = useState([]);
-  const [formulario, setFormulario] = useState(formularioVacio);
-  const [busqueda, setBusqueda] = useState("");
-  const [editando, setEditando] = useState(false);
+
+  const [nombre, setNombre] = useState("");
+  const [precio, setPrecio] = useState("");
+  const [idfabricante, setIdfabricante] = useState("");
+  const [idEditar, setIdEditar] = useState(null);
+
+  const [imagen, setImagen] = useState("");
+  const [tipoImagen, setTipoImagen] = useState("");
+  const [vistaPrevia, setVistaPrevia] = useState("");
+
   const [cargando, setCargando] = useState(true);
 
-  // CARGAR ARTICULOS Y FABRICANTES DESDE MYSQL
+  // BUSCADOR POR ID
+  const [busqueda, setBusqueda] = useState("");
+  const [filtroAplicado, setFiltroAplicado] = useState("");
+
+  // CARGAR PRODUCTOS Y MARCAS
   const cargarDatos = async () => {
     try {
-      const [resArticulos, resFabricantes] = await Promise.all([
-        fetch(API_ARTICULOS),
-        fetch(API_FABRICANTES)
+      const [resFabricantes, resArticulos] = await Promise.all([
+        fetch(`${API}/fabricantes`),
+        fetch(`${API}/articulos`)
       ]);
 
-      if (!resArticulos.ok || !resFabricantes.ok) {
+      if (!resFabricantes.ok || !resArticulos.ok) {
         throw new Error("No se pudieron cargar los datos.");
       }
 
-      const datosArticulos = await resArticulos.json();
       const datosFabricantes = await resFabricantes.json();
+      const datosArticulos = await resArticulos.json();
 
-      setArticulos(datosArticulos);
-      setFabricantes(datosFabricantes);
+      setFabricantes(
+        Array.isArray(datosFabricantes) ? datosFabricantes : []
+      );
+
+      setArticulos(
+        Array.isArray(datosArticulos) ? datosArticulos : []
+      );
 
     } catch (error) {
-      console.error("Error al cargar:", error);
-      alert("No se pudieron cargar los artículos o fabricantes.");
+      console.error(error);
+      alert(error.message);
     } finally {
       setCargando(false);
     }
   };
 
   useEffect(() => {
-    cargarDatos();
+    const temporizador = setTimeout(() => {
+      cargarDatos();
+    }, 0);
+
+    return () => clearTimeout(temporizador);
   }, []);
 
-  const cambiarCampo = (e) => {
-    setFormulario({
-      ...formulario,
-      [e.target.name]: e.target.value
-    });
+  // BUSCAR PRODUCTO POR ID
+  const buscarArticulo = (e) => {
+    e.preventDefault();
+
+    const id = busqueda.trim();
+
+    if (!id) {
+      alert("Escribe el ID del producto que deseas buscar. ♡");
+      return;
+    }
+
+    if (!/^\d+$/.test(id)) {
+      alert("El ID debe contener solamente números. ♡");
+      return;
+    }
+
+    setFiltroAplicado(id);
   };
 
-  // INSERTAR O MODIFICAR ARTICULO
-  const insertar = async () => {
-    if (
-      !formulario.nombre.trim() ||
-      formulario.precio === "" ||
-      formulario.existencia === "" ||
-      !formulario.fabricante_id
-    ) {
-      alert("Completa nombre, precio, existencia y fabricante.");
+  // LIMPIAR BUSQUEDA
+  const limpiarBusqueda = () => {
+    setBusqueda("");
+    setFiltroAplicado("");
+  };
+
+  // LIMPIAR FORMULARIO
+  const limpiarFormulario = () => {
+    setNombre("");
+    setPrecio("");
+    setIdfabricante("");
+    setIdEditar(null);
+    setImagen("");
+    setTipoImagen("");
+    setVistaPrevia("");
+
+    const campo = document.getElementById("imagen-articulo");
+
+    if (campo) {
+      campo.value = "";
+    }
+  };
+
+  // LIMPIAR TODO
+  const limpiarTodo = () => {
+    limpiarFormulario();
+    limpiarBusqueda();
+  };
+
+  // FILTRAR SOLAMENTE POR ID
+  const articulosFiltrados = articulos.filter((articulo) => {
+    if (filtroAplicado === "") return true;
+
+    return String(articulo.idarticulo) === filtroAplicado;
+  });
+
+  // SELECCIONAR IMAGEN
+  const seleccionarImagen = (e) => {
+    const archivo = e.target.files?.[0];
+
+    if (!archivo) return;
+
+    if (!archivo.type.startsWith("image/")) {
+      alert("Selecciona un archivo de imagen válido.");
+      e.target.value = "";
       return;
     }
 
-    if (
-      Number(formulario.precio) < 0 ||
-      Number(formulario.existencia) < 0
-    ) {
-      alert("El precio y la existencia no pueden ser negativos.");
+    if (archivo.size > 5 * 1024 * 1024) {
+      alert("La imagen no debe superar los 5 MB.");
+      e.target.value = "";
       return;
     }
+
+    const lector = new FileReader();
+
+    lector.onloadend = () => {
+      setImagen(lector.result);
+      setVistaPrevia(lector.result);
+      setTipoImagen(archivo.type);
+    };
+
+    lector.readAsDataURL(archivo);
+  };
+
+  // REGISTRAR O ACTUALIZAR PRODUCTO
+  const guardarArticulo = async (e) => {
+    e.preventDefault();
+
+    if (!nombre.trim() || !precio || !idfabricante) {
+      alert("Completa todos los campos obligatorios.");
+      return;
+    }
+
+    if (!Number.isFinite(Number(precio)) || Number(precio) <= 0) {
+      alert("Ingresa un precio válido.");
+      return;
+    }
+
+    const datos = {
+      nombre: nombre.trim(),
+      precio: Number(precio),
+      idfabricante: Number(idfabricante),
+      imagen_base64: imagen || null,
+      tipo_imagen: tipoImagen || null
+    };
 
     try {
-      const datos = {
-        nombre: formulario.nombre,
-        descripcion: formulario.descripcion,
-        precio: Number(formulario.precio),
-        existencia: Number(formulario.existencia),
-        fabricante_id: Number(formulario.fabricante_id)
-      };
-
-      const url = editando
-        ? `${API_ARTICULOS}/${formulario.id}`
-        : API_ARTICULOS;
+      const url = idEditar
+        ? `${API}/articulos/${idEditar}`
+        : `${API}/articulos`;
 
       const respuesta = await fetch(url, {
-        method: editando ? "PUT" : "POST",
+        method: idEditar ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json"
         },
@@ -105,270 +183,401 @@ function Articulos() {
       const resultado = await respuesta.json();
 
       if (!respuesta.ok) {
-        throw new Error(resultado.error || resultado.mensaje || "Error al guardar");
+        throw new Error(
+          resultado.mensaje || "Error al guardar el producto."
+        );
       }
 
       alert(
-        editando
-          ? "Artículo actualizado correctamente en MySQL."
-          : "Artículo insertado correctamente en MySQL."
+        idEditar
+          ? "Producto actualizado correctamente. ♡"
+          : "Producto registrado correctamente. ♡"
       );
 
+      limpiarTodo();
       await cargarDatos();
-      limpiar();
 
     } catch (error) {
-      console.error("Error al guardar:", error);
-      alert("No se pudo guardar el artículo: " + error.message);
+      console.error(error);
+      alert(error.message);
     }
   };
 
-  // BUSCAR ARTICULO
-  const buscar = () => {
-    if (!busqueda.trim()) {
-      alert("Escribe un nombre o ID para buscar.");
-      return;
+  // MODIFICAR PRODUCTO
+  const editarArticulo = (articulo) => {
+    setIdEditar(articulo.idarticulo);
+    setNombre(articulo.nombre);
+    setPrecio(String(articulo.precio));
+    setIdfabricante(String(articulo.idfabricante || ""));
+
+    if (articulo.imagen_base64) {
+      const foto = articulo.imagen_base64.startsWith("data:")
+        ? articulo.imagen_base64
+        : `data:${articulo.tipo_imagen || "image/jpeg"};base64,${articulo.imagen_base64}`;
+
+      setVistaPrevia(foto);
+    } else {
+      setVistaPrevia("");
     }
 
-    const encontrado = articulos.find(a =>
-      a.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      String(a.id) === busqueda.trim()
-    );
+    setImagen("");
+    setTipoImagen("");
 
-    if (!encontrado) {
-      alert("No se encontró el artículo.");
-      return;
-    }
-
-    setFormulario({
-      id: encontrado.id,
-      nombre: encontrado.nombre,
-      descripcion: encontrado.descripcion || "",
-      precio: encontrado.precio,
-      existencia: encontrado.existencia,
-      fabricante_id: encontrado.fabricante_id
+    document.getElementById("formulario-articulo")?.scrollIntoView({
+      behavior: "smooth"
     });
-
-    setEditando(true);
   };
 
-  // MODIFICAR
-  const modificar = () => {
-    if (!formulario.id) {
-      alert("Primero selecciona un artículo de la tabla o búscalo.");
-      return;
-    }
-
-    setEditando(true);
-    alert("Modifica los datos y presiona Guardar cambios.");
-  };
-
-  // ELIMINAR DESDE MYSQL
-  const eliminar = async (id) => {
-    if (!window.confirm("¿Deseas eliminar este artículo?")) {
-      return;
-    }
+  // ELIMINAR PRODUCTO
+  const eliminarArticulo = async (id) => {
+    if (!window.confirm("¿Deseas eliminar este producto? ♡")) return;
 
     try {
-      const respuesta = await fetch(`${API_ARTICULOS}/${id}`, {
+      const respuesta = await fetch(`${API}/articulos/${id}`, {
         method: "DELETE"
       });
 
-      const resultado = await respuesta.json();
-
       if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo eliminar");
+        throw new Error("No se pudo eliminar el producto.");
       }
 
-      alert("Artículo eliminado correctamente de MySQL.");
+      alert("Producto eliminado correctamente. ♡");
+
+      if (filtroAplicado === String(id)) {
+        limpiarBusqueda();
+      }
 
       await cargarDatos();
 
-      if (Number(formulario.id) === Number(id)) {
-        limpiar();
-      }
-
     } catch (error) {
-      console.error("Error al eliminar:", error);
-      alert("Error al eliminar: " + error.message);
+      console.error(error);
+      alert(error.message);
     }
   };
 
-  const limpiar = () => {
-    setFormulario(formularioVacio);
-    setBusqueda("");
-    setEditando(false);
+  // OBTENER IMAGEN
+  const obtenerImagen = (articulo) => {
+    if (!articulo.imagen_base64) return "";
+
+    if (articulo.imagen_base64.startsWith("data:")) {
+      return articulo.imagen_base64;
+    }
+
+    if (!articulo.tipo_imagen) return "";
+
+    return `data:${articulo.tipo_imagen};base64,${articulo.imagen_base64}`;
+  };
+
+  // OBTENER MARCA
+  const obtenerFabricante = (articulo) => {
+    if (articulo.fabricante) return articulo.fabricante;
+
+    const marca = fabricantes.find(
+      (item) =>
+        Number(item.idfabricante) === Number(articulo.idfabricante)
+    );
+
+    return marca ? marca.nombre : "Sin marca";
+  };
+
+  // FORMATO DE PRECIO
+  const formatearPrecio = (cantidad) => {
+    return Number(cantidad).toLocaleString("es-MX", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
   };
 
   return (
-    <section className="articulos-pagina">
-      <div className="articulos-encabezado">
-        <span>🐾 Mundo Animal</span>
-        <h1>Administración de artículos</h1>
-        <p>Controla los productos, precios y existencias de la tienda.</p>
+    <section className="seccion" id="articulos">
+
+      {/* ENCABEZADO */}
+      <div className="encabezado-seccion-articulos">
+        <span>♡ BEAUTY STORE ♡</span>
+        <h2>Productos de maquillaje</h2>
+        <p>
+          Registra y administra labiales, bases, sombras,
+          rubores y accesorios de belleza.
+        </p>
       </div>
 
+      {/* FORMULARIO */}
       <div className="articulos-panel">
-        <h2>Datos del artículo</h2>
 
-        <div className="articulos-formulario">
-          <label>Nombre del artículo
+        <div className="articulos-titulo">
+          <div>
+            <span className="articulos-etiqueta">
+              {idEditar ? "EDITAR PRODUCTO" : "NUEVO PRODUCTO"}
+            </span>
+
+            <h3>
+              {idEditar
+                ? "Modificar producto ♡"
+                : "Registrar producto ♡"}
+            </h3>
+          </div>
+
+          <div className="articulos-icono">💄</div>
+        </div>
+
+        <form
+          id="formulario-articulo"
+          className="formulario-articulo"
+          onSubmit={guardarArticulo}
+        >
+
+          <div className="campo-articulo">
+            <label>Nombre del producto</label>
             <input
-              name="nombre"
-              value={formulario.nombre}
-              onChange={cambiarCampo}
-              placeholder="Nombre del producto"
+              type="text"
+              placeholder="Ejemplo: Labial mate rosa"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              required
             />
-          </label>
+          </div>
 
-          <label>Precio
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              name="precio"
-              value={formulario.precio}
-              onChange={cambiarCampo}
-              placeholder="0.00"
-            />
-          </label>
+          <div className="campo-articulo">
+            <label>Precio</label>
 
-          <label>Existencia
-            <input
-              type="number"
-              min="0"
-              name="existencia"
-              value={formulario.existencia}
-              onChange={cambiarCampo}
-              placeholder="Cantidad disponible"
-            />
-          </label>
+            <div className="precio-articulo">
+              <span>$</span>
+              <input
+                type="number"
+                placeholder="Ejemplo: 250"
+                min="0.01"
+                step="0.01"
+                value={precio}
+                onChange={(e) => setPrecio(e.target.value)}
+                required
+              />
+            </div>
+          </div>
 
-          <label>Fabricante
+          <div className="campo-articulo">
+            <label>Marca de maquillaje</label>
+
             <select
-              name="fabricante_id"
-              value={formulario.fabricante_id}
-              onChange={cambiarCampo}
+              value={idfabricante}
+              onChange={(e) => setIdfabricante(e.target.value)}
+              required
             >
-              <option value="">Selecciona un fabricante</option>
+              <option value="">
+                {cargando
+                  ? "Cargando marcas..."
+                  : "Selecciona una marca"}
+              </option>
 
-              {fabricantes.map(f => (
-                <option key={f.id} value={f.id}>
-                  {f.nombre}
+              {fabricantes.map((fabricante) => (
+                <option
+                  key={fabricante.idfabricante}
+                  value={fabricante.idfabricante}
+                >
+                  {fabricante.nombre}
                 </option>
               ))}
             </select>
-          </label>
+          </div>
 
-          <label className="articulos-ancho">Descripción
-            <textarea
-              name="descripcion"
-              value={formulario.descripcion}
-              onChange={cambiarCampo}
-              placeholder="Descripción del artículo..."
-              rows="3"
+          <div className="campo-articulo campo-imagen-articulo">
+            <label>Fotografía del producto</label>
+
+            <input
+              id="imagen-articulo"
+              type="file"
+              accept="image/*"
+              onChange={seleccionarImagen}
             />
-          </label>
-        </div>
 
-        <div className="articulos-busqueda">
-          <input
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar por nombre o ID..."
-          />
+            <small>Imagen máxima de 5 MB.</small>
 
-          <button className="art-btn-buscar" onClick={buscar}>
-            Buscar
-          </button>
-        </div>
+            {vistaPrevia && (
+              <div className="vista-previa-articulo">
+                <img
+                  src={vistaPrevia}
+                  alt="Vista previa del maquillaje"
+                />
+              </div>
+            )}
+          </div>
 
-        <div className="articulos-botones">
-          <button className="art-btn-insertar" onClick={insertar}>
-            {editando ? "Guardar cambios" : "Insertar"}
-          </button>
+          {fabricantes.length === 0 && !cargando && (
+            <p className="aviso-articulos">
+              Primero registra una marca en la sección Fabricantes. ♡
+            </p>
+          )}
 
-          <button className="art-btn-modificar" onClick={modificar}>
-            Modificar
-          </button>
+          {/* BOTONES */}
+          <div className="acciones-articulos">
 
-          <button className="art-btn-limpiar" onClick={limpiar}>
-            Limpiar
-          </button>
-        </div>
+            <button
+              className="boton-principal boton-corazon"
+              type="submit"
+              disabled={cargando || fabricantes.length === 0}
+            >
+              {idEditar
+                ? "♡ Guardar cambios"
+                : "♡ Agregar producto"}
+            </button>
+
+            <button
+              className="boton-limpiar"
+              type="button"
+              onClick={limpiarTodo}
+            >
+              ♡ Limpiar
+            </button>
+
+            {idEditar && (
+              <button
+                className="boton-cancelar-articulo"
+                type="button"
+                onClick={limpiarFormulario}
+              >
+                ♡ Cancelar
+              </button>
+            )}
+
+          </div>
+        </form>
       </div>
 
-      <div className="articulos-tabla-panel">
-        <h2>Inventario de artículos</h2>
-        <p>Artículos registrados: {articulos.length}</p>
+      {/* LISTA DE PRODUCTOS */}
+      <div className="lista-articulos">
 
-        <div className="articulos-tabla-scroll">
-          <table className="articulos-tabla">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Artículo</th>
-                <th>Descripción</th>
-                <th>Precio</th>
-                <th>Existencia</th>
-                <th>Fabricante</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
+        <div className="lista-articulos-titulo">
+          <div>
+            <span className="articulos-etiqueta">
+              ♡ COLECCIÓN BEAUTY ♡
+            </span>
+            <h2>Productos disponibles</h2>
+          </div>
 
-            <tbody>
-              {cargando ? (
-                <tr>
-                  <td colSpan="7">Cargando artículos...</td>
-                </tr>
-              ) : articulos.length === 0 ? (
-                <tr>
-                  <td colSpan="7">
-                    Todavía no hay artículos registrados.
-                  </td>
-                </tr>
-              ) : (
-                articulos.map(a => (
-                  <tr key={a.id}>
-                    <td>{a.id}</td>
-                    <td>{a.nombre}</td>
-                    <td>{a.descripcion}</td>
-                    <td>${Number(a.precio).toFixed(2)}</td>
-                    <td>{a.existencia}</td>
-                    <td>{a.fabricante || "Sin fabricante"}</td>
-
-                    <td>
-                      <button
-                        className="art-tabla-editar"
-                        onClick={() => {
-                          setFormulario({
-                            id: a.id,
-                            nombre: a.nombre,
-                            descripcion: a.descripcion || "",
-                            precio: a.precio,
-                            existencia: a.existencia,
-                            fabricante_id: a.fabricante_id
-                          });
-
-                          setEditando(true);
-                        }}
-                      >
-                        Editar
-                      </button>
-
-                      <button
-                        className="art-tabla-eliminar"
-                        onClick={() => eliminar(a.id)}
-                      >
-                        Eliminar
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+          <span className="contador-articulos">
+            {articulos.length} productos
+          </span>
         </div>
+
+        {/* BUSCADOR POR ID */}
+        <form
+          className="buscador-articulos"
+          onSubmit={buscarArticulo}
+        >
+          <div className="buscador-campo">
+            <span>♡</span>
+
+            <input
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Escribe el ID del producto..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="boton-buscar-articulo"
+          >
+            ♡ Buscar
+          </button>
+
+          <button
+            type="button"
+            className="boton-limpiar-busqueda"
+            onClick={limpiarBusqueda}
+          >
+            ♡ Limpiar
+          </button>
+        </form>
+
+        {cargando ? (
+          <p className="mensaje-articulos">
+            Cargando productos...
+          </p>
+        ) : articulosFiltrados.length === 0 ? (
+          <p className="mensaje-articulos">
+            {articulos.length === 0
+              ? "Todavía no hay productos registrados. ¡Agrega el primero! ♡"
+              : "No encontramos un producto con ese ID. ♡"}
+          </p>
+        ) : (
+
+          <div className="tarjetas-articulos">
+
+            {articulosFiltrados.map((articulo) => (
+              <article
+                className="tarjeta-articulo"
+                key={articulo.idarticulo}
+              >
+
+                {obtenerImagen(articulo) ? (
+                  <img
+                    className="imagen-tarjeta-articulo"
+                    src={obtenerImagen(articulo)}
+                    alt={articulo.nombre}
+                  />
+                ) : (
+                  <div className="articulo-imagen-vacia">
+                    <span>💄</span>
+                    <small>Sin fotografía</small>
+                  </div>
+                )}
+
+                <div className="articulo-superior">
+                  <div className="articulo-avatar">♡</div>
+
+                  <span className="articulo-id">
+                    ID #{articulo.idarticulo}
+                  </span>
+                </div>
+
+                <h3>{articulo.nombre}</h3>
+
+                <div className="precio-destacado">
+                  <span>PRECIO</span>
+                  <strong>
+                    ${formatearPrecio(articulo.precio)}
+                  </strong>
+                </div>
+
+                <div className="dato-articulo">
+                  <span>Marca</span>
+                  <strong>
+                    {obtenerFabricante(articulo)}
+                  </strong>
+                </div>
+
+                {/* BOTONES DE ACCIONES */}
+                <div className="botones-articulo">
+
+                  <button
+                    className="boton-editar-articulo"
+                    type="button"
+                    onClick={() => editarArticulo(articulo)}
+                  >
+                    ♡ Modificar
+                  </button>
+
+                  <button
+                    className="boton-eliminar-articulo"
+                    type="button"
+                    onClick={() =>
+                      eliminarArticulo(articulo.idarticulo)
+                    }
+                  >
+                    ♡ Eliminar
+                  </button>
+
+                </div>
+
+              </article>
+            ))}
+
+          </div>
+        )}
+
       </div>
     </section>
   );

@@ -1,84 +1,109 @@
 
-import "./RedesSociales.css";
-
-const redes = [
-  {
-    nombre: "Facebook",
-    icono: "📘",
-    descripcion: "Conoce nuestras novedades, publicaciones y actividades.",
-    url: "https://www.facebook.com/",
-    clase: "facebook"
-  },
-  {
-    nombre: "Instagram",
-    icono: "📸",
-    descripcion: "Descubre fotografías de mascotas, productos y adopciones.",
-    url: "https://www.instagram.com/",
-    clase: "instagram"
-  },
-  {
-    nombre: "TikTok",
-    icono: "🎵",
-    descripcion: "Disfruta videos, consejos y contenido divertido.",
-    url: "https://www.tiktok.com/",
-    clase: "tiktok"
-  },
-  {
-    nombre: "YouTube",
-    icono: "▶️",
-    descripcion: "Encuentra videos sobre cuidado y bienestar animal.",
-    url: "https://www.youtube.com/",
-    clase: "youtube"
-  },
-  {
-    nombre: "WhatsApp",
-    icono: "💬",
-    descripcion: "Comunícate con nosotros para resolver tus dudas.",
-    url: "https://www.whatsapp.com/",
-    clase: "whatsapp"
-  }
-];
-
 function RedesSociales() {
   return (
-    <section className="redes-pagina">
-      <div className="redes-encabezado">
-        <span className="redes-etiqueta">MUNDO ANIMAL</span>
-        <h1>Conecta con nosotros</h1>
+    <section className="seccion redes-sociales">
+      <span>♡ SÍGUENOS ♡</span>
+      <h2>Conoce nuestras redes sociales</h2>
+
+      <p>
+        Síguenos para descubrir novedades, productos,
+        consejos y tutoriales del mundo del maquillaje.
+      </p>
+
+      <div className="tarjetas-articulos">
+        <article className="tarjeta-articulo">
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook" width="65" />
+          </a>
+          <h3>Facebook ♡</h3>
+          <p>Conoce nuestras novedades y promociones.</p>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">
+            Visitar Facebook
+          </a>
+        </article>
+
+        <article className="tarjeta-articulo">
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram" width="65" />
+          </a>
+          <h3>Instagram ♡</h3>
+          <p>Descubre fotografías de maquillaje y belleza.</p>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+            Visitar Instagram
+          </a>
+        </article>
+
+        <article className="tarjeta-articulo">
+          <a href="https://www.youtube.com/results?search_query=tutorial+maquillaje" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube" width="65" />
+          </a>
+          <h3>YouTube ♡</h3>
+          <p>Aprende nuevos trucos y tutoriales de maquillaje.</p>
+          <a href="https://www.youtube.com/results?search_query=tutorial+maquillaje" target="_blank" rel="noopener noreferrer">
+            Ver tutoriales
+          </a>
+        </article>
+      </div>
+
+      <div style={{
+        marginTop: "35px",
+        padding: "25px",
+        background: "#ffe0eb",
+        border: "1px solid #f3a6c4",
+        borderRadius: "18px",
+        textAlign: "center"
+      }}>
+        <h2>BEAUTY STORE ♡</h2>
         <p>
-          Síguenos en nuestras redes sociales para conocer novedades,
-          productos y actividades relacionadas con nuestros amigos animales.
+          ¡Síguenos y descubre un mundo lleno de
+          belleza, color y estilo!
         </p>
       </div>
 
-      <div className="redes-contenedor">
-        {redes.map((red) => (
-          <article className="red-social-card" key={red.nombre}>
-            <div className={`red-social-icono ${red.clase}`}>
-              {red.icono}
-            </div>
+      {/* UBICACIÓN */}
+      <div style={{
+        marginTop: "45px",
+        padding: "25px",
+        background: "#fff0f5",
+        border: "1px solid #f3a6c4",
+        borderRadius: "18px",
+        textAlign: "center"
+      }}>
+        <h2>♡ Encuéntranos ♡</h2>
 
-            <div className="red-social-informacion">
-              <h2>{red.nombre}</h2>
-              <p>{red.descripcion}</p>
-            </div>
+        <p>
+          <strong>BEAUTY STORE</strong>
+        </p>
 
-            <a
-              className={`red-social-enlace ${red.clase}`}
-              href={red.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visitar {red.nombre}
-              <span> ↗</span>
-            </a>
-          </article>
-        ))}
+        <p>
+          San Felipe del Progreso, Estado de México, México.
+        </p>
+
+        <div style={{
+          maxWidth: "850px",
+          margin: "25px auto",
+          borderRadius: "15px",
+          overflow: "hidden"
+        }}>
+          <iframe
+            title="Mapa de San Felipe del Progreso"
+            src="https://maps.google.com/maps?q=San%20Felipe%20del%20Progreso%2C%20Estado%20de%20Mexico&t=&z=14&ie=UTF8&iwloc=&output=embed"
+            width="100%"
+            height="350"
+            style={{ border: 0 }}
+            loading="lazy"
+            allowFullScreen
+          />
+        </div>
+
+        <a
+          href="https://www.google.com/maps/search/?api=1&query=San+Felipe+del+Progreso+Estado+de+Mexico"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver ubicación en Google Maps ♡
+        </a>
       </div>
-
-      <p className="redes-pie">
-        ¡Gracias por formar parte de la familia Mundo Animal! 🐾
-      </p>
     </section>
   );
 }

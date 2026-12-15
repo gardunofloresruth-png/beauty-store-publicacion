@@ -1,75 +1,76 @@
 
 function Nosotros() {
-  const valores = [
-    {
-      icono: "💚",
-      titulo: "Compromiso",
-      texto: "Trabajamos para fomentar el cuidado responsable de los animales."
-    },
-    {
-      icono: "🐾",
-      titulo: "Respeto",
-      texto: "Reconocemos que cada animal merece protección, atención y cariño."
-    },
-    {
-      icono: "🌿",
-      titulo: "Responsabilidad",
-      texto: "Promovemos decisiones conscientes al adquirir o adoptar una mascota."
-    },
-    {
-      icono: "🏡",
-      titulo: "Amor por los animales",
-      texto: "Nuestro propósito es contribuir a una vida digna para cada mascota."
-    }
-  ];
-
   return (
-    <section className="nos-seccion">
-      <div className="nos-hero">
-        <span>CONOCE NUESTRA HISTORIA</span>
-        <h2>Sobre nosotros</h2>
+    <section className="seccion">
+
+      <span>♡ CONÓCENOS ♡</span>
+
+      <h1>
+        Sobre <span>BEAUTY STORE</span>
+      </h1>
+
+      <p>
+        BEAUTY STORE es una tienda dedicada a ofrecer una
+        gran variedad de productos de maquillaje para
+        resaltar la belleza y el estilo de cada persona.
+      </p>
+
+      <p>
+        Nuestro propósito es brindar productos de calidad,
+        colores y opciones para que cada cliente pueda
+        expresar su personalidad, sentirse seguro y disfrutar
+        del mundo del maquillaje.
+      </p>
+
+      <h2>¿Qué nos caracteriza?</h2>
+
+      <div className="tarjetas">
+
+        <article className="tarjeta">
+          <h3>♡ Calidad</h3>
+          <p>
+            Ofrecemos productos de maquillaje seleccionados
+            por su calidad y variedad para acompañarte
+            en cada ocasión.
+          </p>
+        </article>
+
+        <article className="tarjeta">
+          <h3>♡ Belleza y estilo</h3>
+          <p>
+            Nos encanta ofrecer diferentes tonos,
+            acabados y productos para que expreses
+            tu belleza a tu manera.
+          </p>
+        </article>
+
+        <article className="tarjeta">
+          <h3>♡ Compromiso</h3>
+          <p>
+            Nos esforzamos por brindar una atención
+            amable y ayudarte a encontrar el maquillaje
+            ideal para ti.
+          </p>
+        </article>
+
+      </div>
+
+      <div style={{
+        textAlign: "center",
+        marginTop: "40px",
+        padding: "25px",
+        background: "#fff0f5",
+        borderRadius: "18px",
+        border: "1px solid #f0c5d5"
+      }}>
+        <h2>Tu belleza, tu esencia ♡</h2>
         <p>
-          En Mundo Animal creemos que cada mascota merece
-          una vida llena de cuidado, respeto y amor.
+          En BEAUTY STORE creemos que el maquillaje
+          es una forma de expresión. ¡Deja que tu
+          belleza brille todos los días!
         </p>
       </div>
 
-      <div className="nos-historia">
-        <div>
-          <span className="nos-numero">01</span>
-          <h3>¿Quiénes somos?</h3>
-          <p>
-            Mundo Animal es un proyecto dedicado a ofrecer
-            productos y servicios para el cuidado de las mascotas.
-            Buscamos proporcionar información y alternativas
-            que contribuyan a su bienestar.
-          </p>
-        </div>
-
-        <div>
-          <span className="nos-numero">02</span>
-          <h3>Nuestro propósito</h3>
-          <p>
-            Queremos fomentar una cultura de respeto,
-            protección y responsabilidad hacia los animales,
-            apoyando a las familias en el cuidado de sus compañeros.
-          </p>
-        </div>
-      </div>
-
-      <div className="nos-valores">
-        <h3>Los valores que nos representan</h3>
-
-        <div className="nos-grid">
-          {valores.map((valor) => (
-            <article className="nos-card" key={valor.titulo}>
-              <span>{valor.icono}</span>
-              <h4>{valor.titulo}</h4>
-              <p>{valor.texto}</p>
-            </article>
-          ))}
-        </div>
-      </div>
     </section>
   );
 }

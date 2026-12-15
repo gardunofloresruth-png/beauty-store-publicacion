@@ -1,25 +1,24 @@
 
 function Footer() {
   return (
-    <footer className="footer-animal">
-      <h2>🐾 Mundo Animal</h2>
+    <footer className="footer">
+
+      <h2>
+        BEAUTY <span>STORE</span> ♡
+      </h2>
 
       <p>
-        Amor, cuidado y nuevas oportunidades
-        para nuestros amigos animales.
+        Resalta tu belleza, expresa tu estilo y brilla en cada ocasión.
       </p>
 
-      <div className="footer-links">
-        <a href="#inicio">Inicio</a>
-        <a href="#adopcion">Adopciones</a>
-        <a href="#servicios">Productos</a>
-        <a href="#contacto">Contacto</a>
-      </div>
-
-      <p className="footer-copy">
-        © {new Date().getFullYear()} Mundo Animal.
-        Todos los derechos reservados.
+      <p>
+        ELABORADO POR ✨💕 RUTH GARDUÑO FLORES ✨💕
       </p>
+
+      <p>
+        © 2026 BEAUTY STORE. Todos los derechos reservados. ♡
+      </p>
+
     </footer>
   );
 }

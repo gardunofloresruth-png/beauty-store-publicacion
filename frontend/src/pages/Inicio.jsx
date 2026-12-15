@@ -1,100 +1,79 @@
 
-import React from "react";
-
-function Inicio() {
+function Inicio({ cambiarSeccion }) {
   return (
-    <div className="inicio-pagina">
+    <section className="inicio">
+      <div className="inicio-corazones">
+        ♡ ♥ ♡ ♥ ♡
+      </div>
 
-      <section className="inicio-portada">
-        <div className="portada-texto">
-          <span className="etiqueta-inicio">BIENVENIDOS A MUNDO ANIMAL</span>
-          <h1>Un mundo lleno de amor por los animales</h1>
-          <p>
-            En Mundo Animal nos apasiona el cuidado y bienestar
-            de perros y gatos. Conoce nuestros productos,
-            servicios y compañeros peludos.
-          </p>
-          <a href="#conocenos" className="boton-inicio">
-            Conócenos
-          </a>
-        </div>
+      <div className="inicio-contenido">
+        <span className="inicio-etiqueta">
+          ✦ BIENVENIDA A BEAUTY STORE ✦
+        </span>
 
-        <div className="portada-imagen">
-          <img
-            src="/imagenes/descarga%20%281%29.jpg"
-            alt="Mascota de Mundo Animal"
-          />
-        </div>
-      </section>
+        <h1>
+          Tu belleza,
+          <br />
+          <span>tu esencia</span>
+        </h1>
 
-      <section id="conocenos" className="inicio-conocenos">
-        <div className="titulo-seccion">
-          <span>AMOR Y CUIDADO</span>
-          <h2>Nuestros amigos peludos</h2>
-          <p>
-            Cada mascota es especial y merece todo nuestro cariño.
-          </p>
-        </div>
+        <div className="inicio-linea"></div>
 
-        <div className="inicio-fotos">
-
-          <article className="inicio-foto-card">
-            <img
-              src="/imagenes/40%20Memes%20That%27ll%20Have%20You%20Laughing.jpg"
-              alt="Max"
-            />
-            <h3>Max</h3>
-            <p>Un compañero lleno de alegría.</p>
-          </article>
-
-          <article className="inicio-foto-card">
-            <img
-              src="/imagenes/cats%205122.jpg"
-              alt="Luna"
-            />
-            <h3>Luna</h3>
-            <p>Una gatita adorable y curiosa.</p>
-          </article>
-
-          <article className="inicio-foto-card">
-            <img
-              src="/imagenes/descarga%20%285%29.jpg"
-              alt="Firulais"
-            />
-            <h3>Firulais</h3>
-            <p>Un amigo muy especial.</p>
-          </article>
-
-        </div>
-      </section>
-
-      <section className="inicio-mensaje">
-        <h2>En Mundo Animal todos son importantes</h2>
         <p>
-          Promovemos el respeto, la protección y el cuidado
-          responsable de nuestros animales de compañía.
+          En BEAUTY STORE encontrarás todo lo que necesitas
+          para resaltar tu belleza. Descubre nuestra variedad
+          de labiales, bases, sombras, rubores, máscaras de
+          pestañas y accesorios. Expresa tu personalidad,
+          luce increíble y brilla en cada ocasión.
         </p>
-      </section>
 
-      <section className="video-seccion">
-        <div className="titulo-seccion">
-          <span>CONÓCENOS</span>
-          <h2>Un video para compartir</h2>
-          <p>Conoce más a través de nuestro video.</p>
+        <button
+          className="inicio-boton"
+          type="button"
+          onClick={() => cambiarSeccion("servicios-productos")}
+        >
+          DESCUBRIR PRODUCTOS <span>♡</span>
+        </button>
+
+        <div className="inicio-beneficios">
+          <div>
+            <strong>♡ 01</strong>
+            <span>Belleza</span>
+          </div>
+
+          <div>
+            <strong>♡ 02</strong>
+            <span>Calidad</span>
+          </div>
+
+          <div>
+            <strong>♡ 03</strong>
+            <span>Confianza</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="inicio-visual">
+        <div className="inicio-marco">
+          <img
+            src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=900"
+            alt="Colección de maquillaje y belleza de BEAUTY STORE"
+          />
+
+          <span className="corazon corazon-uno">♡</span>
+          <span className="corazon corazon-dos">♥</span>
+          <span className="corazon corazon-tres">♡</span>
         </div>
 
-        <div className="video-marco">
-          <iframe
-            src="https://www.youtube.com/embed/Wj1U8bmLy8E"
-            title="Video de Mundo Animal"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          ></iframe>
+        <div className="inicio-etiqueta-flotante">
+          ✨ TU BELLEZA, TU ESTILO ✨
         </div>
-      </section>
+      </div>
 
-    </div>
+      <div className="inicio-corazones abajo">
+        ♡ ♥ ♡ ♥ ♡
+      </div>
+    </section>
   );
 }
 
